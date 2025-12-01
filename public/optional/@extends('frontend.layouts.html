@@ -1,0 +1,322 @@
+@extends('frontend.layouts.frontend-master')
+@section('title', 'checkout')
+@section('main')
+    <!--BREADCRUMB START-->
+    <section class="fp__breadcrumb" style="background: url({{ asset('frontend') }}/images/counter_bg.jpg);">
+        <div class="fp__breadcrumb_overlay">
+            <div class="container">
+                <div class="fp__breadcrumb_text">
+                    <h1>checkout</h1>
+                    <ul>
+                        <li><a href="{{ route('home.index') }}">home</a></li>
+                        <li><a href="javascript:void();">checkout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!--BREADCRUMB END-->
+
+
+    <!--CHECK OUT PAGE START-->
+    <section class="fp__cart_view mt_125 xs_mt_95 mb_100 xs_mb_70">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 col-lg-7 wow fadeInUp" data-wow-duration="1s">
+                    <div class="fp__checkout_form">
+                        <div class="fp__check_form">
+                            <form method="GET" action="{{ route('checkout.store') }}">
+                                @csrf
+                                @method('POST')
+                                @if (Session::has('coupon'))
+                                    <input type="hidden" class="findal_total_input" id="findal_total_input"
+                                        name="findal_total_input"
+                                        value="{{ session()->get('coupon')['coupon_discount_amount'] }}">
+                                @else
+                                    <input type="hidden" class="findal_total_input" id="findal_total_input"
+                                        name="findal_total_input" value="{{ Cart::total() }}">
+                                @endif
+                                <input type="hidden" class="delivery_charge_input" id="delivery_charge_input"
+                                    name="delivery_charge_input" value="0">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <h5>billing address</h5>
+                                    </div>
+                                    <div class="col-md-6 col-lg-12 col-xl-6">
+                                        <div class="fp__check_single_form">
+                                            <x-frontend.input type='text' label=' ' name='name'
+                                                value='{{ Auth::user()->name }}' required />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-lg-12 col-xl-6">
+                                        <div class="fp__check_single_form">
+                                            <x-frontend.input type='text' label=' ' name='email'
+                                                value='{{ Auth::user()->email }}' required />
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12 col-lg-12 col-xl-12">
+                                        <div class="fp__check_single_form">
+                                            <x-frontend.input type='text' label=' ' name='phone'
+                                                value='{{ Auth::user()->phone }}' required />
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 col-lg-12 col-xl-4">
+                                        <div class="fp__check_single_form">
+                                            <x-frontend.input type='select' label=' ' id="division_id"
+                                                name='division_id' class="division_id" required>
+                                                <option value="" selected disabled>--choose division--</option>
+                                                @foreach ($alldivisions as $division)
+                                                    <option value="{{ $division->id }}">{{ $division->name }}
+                                                        ({{ $division->bn_name }})
+                                                    </option>
+                                                @endforeach
+                                            </x-frontend.input>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-lg-12 col-xl-4">
+                                        <div class="fp__check_single_form">
+                                            <x-frontend.input type='select' label=' ' id="district_id"
+                                                name='district_id' class="district_id" required>
+                                                <option value="" selected disabled>--choose district--</option>
+                                            </x-frontend.input>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-lg-12 col-xl-4">
+                                        <div class="fp__check_single_form">
+                                            <x-frontend.input type='select' label=' ' id="state_id" name='state_id'
+                                                class="state_id" required>
+                                                <option value="" selected disabled>--choose upazila--</option>
+                                            </x-frontend.input>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-lg-12 col-xl-12">
+                                        <div class="fp__check_single_form" required>
+                                            <x-frontend.input type='text' label=' ' name='address'
+                                                value='{{ Auth::user()->address }}' />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-lg-12 col-xl-12">
+                                        <div class="fp__check_single_form" required>
+                                            <x-frontend.input type='text' label=' ' name='post_code'
+                                                value='{{ Auth::user()->post_code }}' />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 col-lg-12 col-xl-12">
+                                        <div class="fp__check_single_form">
+                                            <h5>Additional Information
+
+                                            </h5>
+                                            <div class=" d-flex items-center">
+                                                <h5>Deliverh Charge: (<h5>{{ config('settings.site_currency_icon') }}
+                                                        <h5 id="delivery_charge" class=" delivery_charge">0</h5>
+                                                    </h5>)
+                                                </h5>
+                                            </div>
+                                            <div class=" d-flex items-center">
+                                                <h5>Total Price: (<h5>{{ config('settings.site_currency_icon') }}
+                                                        @if (Session::has('coupon'))
+                                                            <h5 id="findal_total" class=" findal_total">
+                                                                {{ round(Session::get('coupon')['coupon_discount']) }}
+                                                            </h5>
+                                                        @else
+                                                            <h5 id="findal_total" class=" findal_total">{{ Cart::total() }}
+                                                            </h5>
+                                                        @endif
+                                                    </h5>)
+                                                </h5>
+                                            </div>
+                                            <x-frontend.input type='textarea' label=' ' name='notes'
+                                                value='{{ Auth::user()->notes }}' />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-lg-3 col-6 col-sm-4 col-md-3 wow fadeInUp" data-wow-duration="1s"
+                                        style="visibility: visible; animation-duration: 1s; animation-name: fadeInUp;">
+                                        <a class="fp__single_payment" data-bs-toggle="modal"
+                                            data-bs-target="#exampleModal" href="javascript:void();">
+                                            <img src="https://logowik.com/content/uploads/images/897_paypal.jpg"
+                                                alt="payment method" class="img-fluid w-100">
+                                        </a>
+                                        <div class="col-md-6 col-lg-12 col-xl-12">
+                                            <div class="fp__check_single_form">
+                                                <x-frontend.input checkced type='radio' label='Paypal'
+                                                    name='payment_method' value='paypal' />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-6 col-sm-4 col-md-3 wow fadeInUp" data-wow-duration="1s"
+                                        style="visibility: visible; animation-duration: 1s; animation-name: fadeInUp;">
+                                        <a class="fp__single_payment" data-bs-toggle="modal"
+                                            data-bs-target="#exampleModal" href="#">
+                                            <img src="https://assets.techrepublic.com/uploads/2024/10/tr_20241002-stripe-review.jpg"
+                                                alt="payment method" class="img-fluid w-100">
+                                        </a>
+                                        <div class="col-md-6 col-lg-12 col-xl-12">
+                                            <div class="fp__check_single_form">
+                                                <x-frontend.input type='radio' label='stripe' name='payment_method'
+                                                    value='stripe' />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-6 col-sm-4 col-md-3 wow fadeInUp" data-wow-duration="1s"
+                                        style="visibility: visible; animation-duration: 1s; animation-name: fadeInUp;">
+                                        <a class="fp__single_payment" data-bs-toggle="modal"
+                                            data-bs-target="#exampleModal" href="#">
+                                            <img src="https://www.dailypost.net/media/imgAll/2023September/mb-20240725111132.jpg"
+                                                alt="payment method" class="img-fluid w-100">
+                                        </a>
+                                    </div>
+                                    <div class="col-lg-3 col-6 col-sm-4 col-md-3 wow fadeInUp" data-wow-duration="1s"
+                                        style="visibility: visible; animation-duration: 1s; animation-name: fadeInUp;">
+                                        <a class="fp__single_payment" data-bs-toggle="modal"
+                                            data-bs-target="#exampleModal" href="#">
+                                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVONhswtSNp7sIu6tBPY6wHZu_cpVMcbFzKCiXpJQb4WZd1anUhiIsXhLuT4lRi5_ZRlY&usqp=CAU"
+                                                alt="payment method" class="img-fluid w-100">
+                                        </a>
+                                    </div>
+                                    <div class="col-lg-3 col-6 col-sm-4 col-md-3 wow fadeInUp" data-wow-duration="1s"
+                                        style="visibility: visible; animation-duration: 1s; animation-name: fadeInUp;">
+                                        <a class="fp__single_payment" data-bs-toggle="modal"
+                                            data-bs-target="#exampleModal" href="javascript:void();">
+                                            <img src="https://static.vecteezy.com/system/resources/thumbnails/020/960/669/small/fast-and-free-delivery-design-template-free-delivery-icons-fast-shipping-courier-service-cash-on-delivery-badges-vector.jpg"
+                                                alt="payment method" class="img-fluid w-100">
+                                        </a>
+                                        <div class="col-md-6 col-lg-12 col-xl-12">
+                                            <div class="fp__check_single_form">
+                                                <x-frontend.input checkced type='radio' label='Cash On Delivery'
+                                                    name='payment_method' value='cash on delivery' />
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                                <button type="submit" class="common_btn my-3 ">Payment</button>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 wow fadeInUp" data-wow-duration="1s">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6>My Order Products</h6>
+                        </div>
+                        <div class="card-body checkout_content" id="checkout_content">
+                            {{-- @foreach (Cart::content() as $product)
+                                <div class="my-2 border">
+                                    <img src="{{ asset('frontend/images/banner2_img_2.jpg') }}" class=" img-thumbnail"
+                                        style="height: 50px;width:100px;" alt="">
+                                    <div class="p-2">
+                                        <h6><a
+                                                href="{{ route('product.details', ['slug' => $product->options->slug]) }}">{{ $product->name }}</a>
+                                        </h6>
+                                        <strong class=" my-2">price: {{ currencyPosition($product->price) }}</strong>
+                                        <hr>
+                                        @if ($product->options->size_name)
+                                            <p> {{ $product->options->size_name }}
+                                                ({{ currencyPosition($product->options->size_price) }})
+                                            </p>
+                                            <hr>
+                                        @endif
+                                        @foreach ($product->options->options as $item)
+                                            <p>{{ $item['name'] }} ({{ currencyPosition($item['price']) }})
+                                            </p>
+                                            <hr>
+                                        @endforeach
+                                    </div>
+                                    <div class="card-footer">
+                                        <div class="quentity_btn">
+                                            <button class="btn btn-danger" id="{{ $product->rowId }}" type="button"
+                                                {{ $product->qty > 1 ? '' : 'disabled' }}
+                                                onclick="cartDecrement(this.id)"><i class="fal fa-minus"></i></button>
+                                            <input type="text" placeholder="1" value="{{ $product->qty }}"
+                                                name="cart_qty">
+                                            <button class="btn btn-success" id="{{ $product->rowId }}" type="button"
+                                                onclick="cartIncrement(this.id)"><i class="fal fa-plus"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach --}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!--CHECK OUT PAGE END-->
+
+@endsection
+@push('front_script')
+    <script>
+        $(document).ready(function() {
+            // get district depend on divison
+            $(document).on('change', '#division_id', function() {
+                var division_id = $(this).val();
+                $.ajax({
+                    type: "GET",
+                    url: route('select.district'),
+                    data: {
+                        division_id: division_id,
+                    },
+                    dataType: "json",
+                    success: function(response) {
+                        var html = '<option selected disabled>--choose district--</option>'
+                        $.each(response, function(key, value) {
+                            html +=
+                                `<option value="${value.id}">${value.name} (${value.bn_name})</option>`;
+                        });
+                        $('#district_id').html(html);
+                        $('#district_id').niceSelect('update');
+                    }
+                });
+            });
+            // get upazial depend on divison
+            $(document).on('change', '#district_id', function() {
+                var district_id = $(this).val();
+                $.ajax({
+                    type: "GET",
+                    url: route('select.state'),
+                    data: {
+                        district_id: district_id,
+                    },
+                    dataType: "json",
+                    success: function(response) {
+                        var html = '<option selected disabled>--choose upazilas--</option>'
+                        $.each(response, function(key, value) {
+                            html +=
+                                `<option value="${value.id}">${value.name}(${value.bn_name})</option>`;
+                        });
+                        $('#state_id').html(html);
+                        $('#state_id').niceSelect('update');
+                    }
+                });
+            });
+
+            // get delivery charge
+            $('#division_id').change(function(e) {
+                e.preventDefault();
+                var division_id = $(this).val();
+                $.ajax({
+                    type: "GET",
+                    url: route('get.delivery.charge'),
+                    data: {
+                        division_id: division_id,
+                    },
+                    dataType: "JSON",
+                    success: function(response) {
+                        $('.delivery_charge').text(response.delivery_charge);
+                        $('.findal_total').text(response.finaltotalprice);
+
+                        $('.findal_total_input').val(response.finaltotalprice);
+                        $('.delivery_charge_input').val(response.delivery_charge);
+                    }
+                });
+            });
+        });
+    </script>
+@endpush
